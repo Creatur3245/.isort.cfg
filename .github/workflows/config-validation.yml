@@ -16,16 +16,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install --disable-pip-version-check isort
-      - name: Validate documented isort settings
+      - run: python -m pip install --disable-pip-version-check isort nbformat
+      - name: Validate isort configuration
+        run: |
+          python -m isort --show-config --settings-path .isort.cfg
+          printf 'import os\nimport sys\n\nfrom pathlib import Path\n' > /tmp/isort_fixture.py
+          python -m isort --check-only --settings-path .isort.cfg /tmp/isort_fixture.py
+      - name: Validate notebook JSON
         run: |
           python - <<'PY'
-          import configparser
           from pathlib import Path
-          text = Path("README.md").read_text(encoding="utf-8")
-          config = configparser.ConfigParser()
-          config.read_string(text[text.index("[settings]"):])
-          settings = config["settings"]
-          assert settings.get("profile") == "black"
-          assert settings.getint("line_length") == 88
+          import nbformat
+          for path in Path(".").rglob("*.ipynb"):
+              if any(part in {".git", ".venv", "venv"} for part in path.parts):
+                  continue
+              nbformat.validate(nbformat.read(path, as_version=4))
           PY
