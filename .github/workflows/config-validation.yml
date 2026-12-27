@@ -41,7 +41,7 @@ jobs:
                   if cell.cell_type != "code":
                       continue
                   source = "".join(cell.source.splitlines(keepends=True))
-                  executable = "\\n".join(
+                  executable = "\n".join(
                       line for line in source.splitlines()
                       if not line.lstrip().startswith(("!", "%"))
                   )
