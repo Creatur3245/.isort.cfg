@@ -37,5 +37,24 @@ jobs:
           for path in paths:
               notebook = nbformat.read(path, as_version=4)
               nbformat.validate(notebook, relax_add_props=True)
-          print(f"Validated {len(paths)} notebook(s); tolerated legacy extension metadata.")
+          for path in paths:
+              notebook = nbformat.read(path, as_version=4)
+              nbformat.validate(notebook, relax_add_props=True)
+              for index, cell in enumerate(notebook.cells):
+                  if cell.cell_type != "code":
+                      continue
+                  source = "".join(cell.source.splitlines(keepends=True))
+                  executable = "\\n".join(
+                      line for line in source.splitlines()
+                      if not line.lstrip().startswith(("!", "%"))
+                  )
+                  compile(executable, f"{path}:cell-{index}", "exec")
+                  if "np.random.default_rng" in executable:
+                      position = executable.index("np.random.default_rng")
+                      if "raise RuntimeError" not in executable[:position]:
+                          raise SystemExit(f"{path}:cell-{index}: synthetic data generator is not blocked")
+                  if "submission_df.to_csv" in executable:
+                      if "sample_submission_df.columns" not in executable or "np.isfinite" not in executable:
+                          raise SystemExit(f"{path}:cell-{index}: submission schema/finite-value gate missing")
+          print(f"Validated {len(paths)} notebook(s), Python cell syntax, synthetic-data fail-closed guards, and submission gates.")
           PY
