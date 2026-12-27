@@ -66,3 +66,10 @@ No Kaggle API token, Google Drive credential, Colab secret, or external model en
 - Execute clean-kernel Kaggle Save & Run All and a separately configured Colab run with the same hashed data inputs.
 - Verify sample submission output and record artifact hashes; do not submit automatically.
 - Record all failures, unavailable checks, and platform-specific limitations. A partial matrix is not certification.
+
+
+## Separate animation notebook
+
+`python/A.30-Animation-in-Jupyter-Notebooks.ipynb` is a separate Matplotlib/Pillow/FFmpeg example. It expects annual PNG files named by four-digit year in `TIMELAPSE_IMAGE_DIR`; it now validates the directory, frame count, filename years, uniqueness, ordering, and common image dimensions. MP4 export fails clearly when FFmpeg is unavailable and writes to `NOTEBOOK_OUTPUT_DIR`.
+
+The images themselves are not included in the repository. Their provenance, location/date accuracy, copyright, and reuse permissions remain unverified. The cited Matplotlib/animation blog examples are reference material, not proof that the source imagery is licensed. The reactor simulation example is a distinct synthetic mathematical demonstration and must not be confused with archaeological or satellite evidence.
