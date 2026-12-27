@@ -37,9 +37,6 @@ jobs:
           for path in paths:
               notebook = nbformat.read(path, as_version=4)
               nbformat.validate(notebook, relax_add_props=True)
-          for path in paths:
-              notebook = nbformat.read(path, as_version=4)
-              nbformat.validate(notebook, relax_add_props=True)
               for index, cell in enumerate(notebook.cells):
                   if cell.cell_type != "code":
                       continue
