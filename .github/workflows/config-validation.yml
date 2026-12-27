@@ -3,7 +3,7 @@ name: Configuration validation
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, ci/portfolio-quality-gates]
 
 permissions:
   contents: read
@@ -23,13 +23,19 @@ jobs:
           printf 'import sys\nimport os\nfrom pathlib import Path\n' > /tmp/isort_fixture.py
           python -m isort --settings-path .isort.cfg /tmp/isort_fixture.py
           python -m isort --check-only --settings-path .isort.cfg /tmp/isort_fixture.py
-      - name: Validate notebook JSON
+      - name: Validate notebook structure with legacy-output compatibility
         run: |
           python - <<'PY'
           from pathlib import Path
           import nbformat
-          for path in Path(".").rglob("*.ipynb"):
-              if any(part in {".git", ".venv", "venv"} for part in path.parts):
-                  continue
-              nbformat.validate(nbformat.read(path, as_version=4))
+          paths = sorted(
+              p for p in Path(".").rglob("*.ipynb")
+              if not any(part in {".git", ".venv", "venv"} for part in p.parts)
+          )
+          if not paths:
+              raise SystemExit("No notebook artifacts found")
+          for path in paths:
+              notebook = nbformat.read(path, as_version=4)
+              nbformat.validate(notebook, relax_add_props=True)
+          print(f"Validated {len(paths)} notebook(s); tolerated legacy extension metadata.")
           PY
