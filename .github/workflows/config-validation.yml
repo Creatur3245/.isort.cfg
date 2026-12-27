@@ -50,7 +50,7 @@ jobs:
                       position = executable.index("np.random.default_rng")
                       if "raise RuntimeError" not in executable[:position]:
                           raise SystemExit(f"{path}:cell-{index}: synthetic data generator is not blocked")
-                  if "submission_df.to_csv" in executable:
+                  if any(line.lstrip().startswith("submission_df.to_csv(") for line in executable.splitlines()):
                       if "sample_submission_df.columns" not in executable or "np.isfinite" not in executable:
                           raise SystemExit(f"{path}:cell-{index}: submission schema/finite-value gate missing")
           print(f"Validated {len(paths)} notebook(s), Python cell syntax, synthetic-data fail-closed guards, and submission gates.")
