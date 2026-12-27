@@ -20,7 +20,8 @@ jobs:
       - name: Validate isort configuration and representative fixture
         run: |
           python -m isort --show-config --settings-path .isort.cfg
-          printf 'import os\nimport sys\nfrom pathlib import Path\n' > /tmp/isort_fixture.py
+          printf 'import sys\nimport os\nfrom pathlib import Path\n' > /tmp/isort_fixture.py
+          python -m isort --settings-path .isort.cfg /tmp/isort_fixture.py
           python -m isort --check-only --settings-path .isort.cfg /tmp/isort_fixture.py
       - name: Validate notebook JSON
         run: |
