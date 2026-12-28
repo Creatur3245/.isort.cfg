@@ -20,7 +20,6 @@ ACTIVE_PYTHON = {
     "make_data_count_2025_hardened.ipynb",
     "melting_point_hardened_baseline.ipynb",
     "ms_strange_geospatial_screening_hardened.ipynb",
-    "python/A.30-Animation-in-Jupyter-Notebooks.ipynb",
 }
 LEGACY_API = re.compile(
     r"openai\.ChatCompletion|openai\.api_key|YOUR_OPENAI_API_KEY", re.I
