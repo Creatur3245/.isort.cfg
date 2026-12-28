@@ -1,6 +1,6 @@
 # Competition notebook, dataset, and model audit
 
-**Audited source:** PR #2 head `6d0b5d8a14698520a82f38bf81835ffb4a3cac8c`  
+**Audited source:** PR #2 head `6d0b5d8a14698520a82f38bf81835ffb4a3cac8c`
 **Disposition:** two hardened research baselines and one explicitly synthetic Ariel demonstration exist. No real competition data or trained model artifact is checked into this repository.
 
 | Notebook | Classification | Inputs / outputs | Certification status |
