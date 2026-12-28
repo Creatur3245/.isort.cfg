@@ -2,6 +2,7 @@
 """Validate notebook structure, archive guards, and secret/API hygiene."""
 from __future__ import annotations
 
+import ast
 import re
 import sys
 from pathlib import Path
@@ -14,6 +15,12 @@ ARCHIVED = {
     "melting_point_exploration_legacy.ipynb",
 }
 SYNTHETIC = {"ariel_data_challenge_2025_synthetic_demo.ipynb"}
+ACTIVE_PYTHON = {
+    "make_data_count_2025_hardened.ipynb",
+    "melting_point_hardened_baseline.ipynb",
+    "ms_strange_geospatial_screening_hardened.ipynb",
+    "python/A.30-Animation-in-Jupyter-Notebooks.ipynb",
+}
 LEGACY_API = re.compile(r"openai\.ChatCompletion|openai\.api_key|YOUR_OPENAI_API_KEY", re.I)
 HARDCODED_SECRET = re.compile(
     r"""(?i)(?:api[_-]?key|client[_-]?secret|password)\s*=\s*['"][^'"]{12,}['"]"""
@@ -56,6 +63,14 @@ def main() -> int:
                 failures.append(f"{relative} code cell {index}: legacy OpenAI API/key pattern remains.")
             if HARDCODED_SECRET.search(source):
                 failures.append(f"{relative} code cell {index}: possible hardcoded secret.")
+            if relative in ACTIVE_PYTHON:
+                if source.lstrip().startswith(("!", "%")):
+                    failures.append(f"{relative} code cell {index}: shell/IPython magic is not allowed in active notebooks.")
+                else:
+                    try:
+                        ast.parse(source)
+                    except SyntaxError as exc:
+                        failures.append(f"{relative} code cell {index}: Python syntax error: {exc}")
 
     if failures:
         print("\n".join(failures), file=sys.stderr)
