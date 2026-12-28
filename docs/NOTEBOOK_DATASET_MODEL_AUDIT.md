@@ -1,6 +1,6 @@
 # Competition notebook, dataset, and model audit
 
-**Audited source:** PR #2 head `6d0b5d8a14698520a82f38bf81835ffb4a3cac8c`
+**Reviewed source snapshot:** PR #2 code commit `3c07705e17cedc2dad70e979ad8a48beabf2ba1b`
 **Disposition:** two hardened research baselines and one explicitly synthetic Ariel demonstration exist. No real competition data or trained model artifact is checked into this repository.
 
 | Notebook | Classification | Inputs / outputs | Certification status |
@@ -11,6 +11,16 @@
 | `melting_point_exploration_legacy.ipynb` | Legacy exploratory notebook | Retained for comparison only. | ARCHIVED / NOT A SUBMISSION |
 | `ariel_data_challenge_2025_synthetic_demo.ipynb` | Synthetic visualization demonstration | Simulated values only; no actual Ariel observations or validated mission model. | SYNTHETIC ONLY |
 | `python/A.30-Animation-in-Jupyter-Notebooks.ipynb` | General notebook example | Not a competition dataset/model pipeline. | OUT OF COMPETITION SCOPE |
+
+
+## 2026-12-28 static review and remediation
+
+- Re-fetched six notebook files from the PR branch and parsed each as JSON. All six report nbformat 4 / minor 5; all have cleared code-cell outputs and null execution counts.
+- Notebook inventory reviewed: synthetic Ariel demo (53 cells before repair), hardened Make Data Count (15), legacy Make Data Count (233), legacy melting-point exploration (166), hardened melting-point baseline (10), and Jupyter animation example (20).
+- The synthetic Ariel notebook contained numerous code cells whose source had been concatenated without line breaks, making the Python source malformed. Replaced the entire notebook with a two-cell, reproducible NumPy/Pandas/Matplotlib toy visualization. Removed misleading synthetic model-performance scores and unneeded Kaggle input directory traversal. The first markdown cell explicitly says it is not Ariel mission data.
+- Added the synthetic notebook to the validator's active Python AST-check set. The existing CI validator will now parse its code cell with `ast.parse` when the Notebook Integrity workflow runs.
+- `Untitled4.ipynb` appears in the changed-filename list but could not be fetched from the PR branch (GitHub Contents API returned 404; per-file patch was null). Its disposition is unresolved and it is not counted among the six successfully re-fetched notebooks.
+- JSON parsing and source/metadata checks were performed by re-fetching repository files. The Notebook Integrity workflow and Python AST execution check have not yet completed on the updated exact head. No notebook was executed and no competition data, scientific observations, model score, or trained model was certified.
 
 ## Dataset and model inventory
 
