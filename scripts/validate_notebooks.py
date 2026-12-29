@@ -27,16 +27,16 @@ SUBMISSION_GUARDED = {
     "melting_point_hardened_baseline.ipynb",
 }
 LEGACY_API = re.compile(
-    r"openai\\.ChatCompletion|openai\\.api_key|YOUR_OPENAI_API_KEY", re.I
+    r"openai\.ChatCompletion|openai\.api_key|YOUR_OPENAI_API_KEY", re.I
 )
 HARDCODED_SECRET = re.compile(
-    r"""(?i)(?:api[_-]?key|client[_-]?secret|password)\\s*=\\s*['"][^'"]{12,}['"]"""
+    r"""(?i)(?:api[_-]?key|client[_-]?secret|password)\s*=\s*['"][^'"]{12,}['"]"""
 )
 IPYTHON_MAGIC = re.compile(
-    r"(?m)^\\s*[!%]|get_ipython\\(\\)\\.(?:system|run_line_magic)\\s*\\("
+    r"(?m)^\s*[!%]|get_ipython\(\)\.(?:system|run_line_magic)\s*\("
 )
 SUBMISSION_DEFAULT = re.compile(
-    r"""ALLOW_SUBMISSION\\s*=\\s*os\\.environ\\.get\\(\\s*["']ALLOW_SUBMISSION["']\\s*,\\s*["']0["']\\s*\\)"""
+    r"""ALLOW_SUBMISSION\s*=\s*os\.environ\.get\(\s*["']ALLOW_SUBMISSION["']\s*,\s*["']0["']\s*\)"""
 )
 
 
@@ -64,7 +64,7 @@ def main() -> int:
             failures.append(f"{relative}: expected nbformat 4.4 or newer.")
 
         code_cells = [cell for cell in notebook.cells if cell.cell_type == "code"]
-        all_source = "\\n".join(source_text(cell) for cell in notebook.cells)
+        all_source = "\n".join(source_text(cell) for cell in notebook.cells)
 
         if path.name in ARCHIVED:
             first_code = next(
@@ -122,7 +122,7 @@ def main() -> int:
                     )
 
     if failures:
-        print("\\n".join(failures), file=sys.stderr)
+        print("\n".join(failures), file=sys.stderr)
         return 1
     print(
         f"Validated {len(notebooks)} notebook files; schema, cleared outputs, contest guards, and active-cell syntax checks passed."
