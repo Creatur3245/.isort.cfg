@@ -84,3 +84,14 @@ A full GitHub PR file-metadata query (not a Contents API lookup on the head bran
 These are legacy paths removed by PR #2, not active files missing from the PR head. The PR adds the hardened Make Data Count notebook and a clearly labeled synthetic-only Ariel notebook. The PR's changed-file inventory also includes legacy archive notebooks and a modified animation notebook; therefore, the earlier six-file audit is a scoped snapshot, not a complete description of all notebook changes in PR #2.
 
 Exact PR head `42a1e92e5a68aa4c825347d48d23849ce054c74a` has Notebook Integrity run [52553000687](https://github.com/Creatur3245/.isort.cfg/actions/runs/52553000687) SUCCESS, but combined commit status independently reports `pre-commit.ci - pr: failure`. Overall PR checks are not green. Notebook execution and dataset/model acceptance remain NOT VERIFIED.
+
+
+## 8. Latest exact-head CI refresh — 2026-12-29
+
+PR #2 current head is `8d46cd6de655292607a841b381810b6d9092d812`, OPEN / DRAFT / UNMERGED.
+
+Notebook Integrity run [52563777118](https://github.com/Creatur3245/.isort.cfg/actions/runs/52563777118) completed SUCCESS on that exact head. The `validate` job ran on an assigned runner; checkout, Python setup, validator installation, notebook validation and helper-script lint all passed.
+
+The combined commit status independently reports `pre-commit.ci - pr: failure` (provider result https://results.pre-commit.ci/run/github/976790814/1798561660.eJVXdmAhRpm3IcPWE5Hygw). Thus the Notebook Integrity workflow is green, but the overall PR check set is not green. This is static validation only; no clean-kernel notebook execution, official dataset validation, model reproduction or competition acceptance is established.
+
+**Disposition: NOTEBOOK STATIC VALIDATION PASS; OVERALL CI NOT GREEN; EXECUTION AND OFFICIAL ACCEPTANCE NOT VERIFIED.**
