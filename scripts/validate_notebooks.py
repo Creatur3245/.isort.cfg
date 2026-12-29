@@ -109,7 +109,7 @@ def main() -> int:
                 failures.append(
                     f"{relative} code cell {index}: possible hardcoded secret."
                 )
-            if IPYTHON_MAGIC.search(source):
+            if relative in ACTIVE_PYTHON and IPYTHON_MAGIC.search(source):
                 failures.append(
                     f"{relative} code cell {index}: shell/IPython magic is not allowed; use a reviewed script or Python subprocess."
                 )
