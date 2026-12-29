@@ -9,6 +9,7 @@ python scripts/validate_notebooks.py
 
 echo "== Python helper lint and bytecode compilation =="
 ruff check scripts/validate_notebooks.py
+ruff format --check scripts/validate_notebooks.py
 python -m compileall -q scripts/validate_notebooks.py
 
 echo "== Bash syntax validation =="
