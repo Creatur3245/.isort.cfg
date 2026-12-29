@@ -95,3 +95,30 @@ Notebook Integrity run [52563777118](https://github.com/Creatur3245/.isort.cfg/a
 The combined commit status independently reports `pre-commit.ci - pr: failure` (provider result https://results.pre-commit.ci/run/github/976790814/1798561660.eJVXdmAhRpm3IcPWE5Hygw). Thus the Notebook Integrity workflow is green, but the overall PR check set is not green. This is static validation only; no clean-kernel notebook execution, official dataset validation, model reproduction or competition acceptance is established.
 
 **Disposition: NOTEBOOK STATIC VALIDATION PASS; OVERALL CI NOT GREEN; EXECUTION AND OFFICIAL ACCEPTANCE NOT VERIFIED.**
+
+
+## 9. Notebook and Bash integrity remediation — 2026-12-29
+
+PR #2 exact head: \`577b5b9aef5747916d7b7d26d52919ca37043dd8\` (OPEN / DRAFT / UNMERGED).
+
+Changes on this head:
+- Hardened \`scripts/validate_notebooks.py\` to validate nbformat 4.4+, cleared outputs/execution counts, active-notebook Python AST syntax, legacy API patterns, hardcoded-secret patterns, and active-notebook IPython/shell magic.
+- Added explicit checks that the Make Data Count and Melting Point hardened notebooks default \`ALLOW_SUBMISSION\` to \`0\`, disclose non-certification, and disclose that synthetic fallback is disabled.
+- Added \`scripts/run_notebook_integrity.sh\` to run notebook validation, Ruff, Python compilation, Bash syntax checks for all repository \`.sh\` files, and \`git diff --check\`.
+- Updated Notebook Integrity CI to invoke that single fail-fast Bash runner.
+
+The first run of the expanded validator correctly exposed a scope mistake: legacy archived notebooks contain historical IPython magic. The validator was corrected to apply the no-magic rule only to active notebooks; archived notebooks remain separately guarded and are not treated as runnable submissions.
+
+Exact-head Notebook Integrity run [52596067330](https://github.com/Creatur3245/.isort.cfg/actions/runs/52596067330) completed SUCCESS on \`577b5b9aef5747916d7b7d26d52919ca37043dd8\`. The job log records:
+- six notebook files validated;
+- schema, cleared outputs, contest guards, and active-cell syntax checks passed;
+- Ruff passed;
+- Python helper compilation passed;
+- Bash syntax passed for the repository shell runner;
+- \`git diff --check\` passed.
+
+The combined status still reports \`pre-commit.ci - pr: failure\`. The pre-commit provider diagnostics were not accessible; this check is unresolved and the overall PR check set is not green.
+
+**Limit:** this is static notebook integrity and shell-syntax evidence only. No clean-kernel execution of the Make Data Count or Melting Point research pipelines, no official dataset run, no model-score reproduction, and no contest submission/acceptance is established.
+
+**Disposition: NOTEBOOK STATIC VALIDATION PASS; BASH SYNTAX PASS; PRE-COMMIT CHECK UNRESOLVED/FAIL; CLEAN-KERNEL EXECUTION AND OFFICIAL CONTEST ACCEPTANCE NOT VERIFIED.**
