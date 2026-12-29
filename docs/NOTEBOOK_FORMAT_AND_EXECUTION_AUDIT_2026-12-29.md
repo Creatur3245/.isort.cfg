@@ -122,3 +122,23 @@ The combined status still reports \`pre-commit.ci - pr: failure\`. The pre-commi
 **Limit:** this is static notebook integrity and shell-syntax evidence only. No clean-kernel execution of the Make Data Count or Melting Point research pipelines, no official dataset run, no model-score reproduction, and no contest submission/acceptance is established.
 
 **Disposition: NOTEBOOK STATIC VALIDATION PASS; BASH SYNTAX PASS; PRE-COMMIT CHECK UNRESOLVED/FAIL; CLEAN-KERNEL EXECUTION AND OFFICIAL CONTEST ACCEPTANCE NOT VERIFIED.**
+
+
+## 10. Contest-rule cross-check and local pre-commit reproduction — 2026-12-29
+
+PR #2 exact head at this check: \`7a58f49cd601fa364f9c68ceca70afc3acbedc47\` (OPEN / DRAFT / UNMERGED).
+
+Notebook changes included by this head:
+- Make Data Count hardened notebook: added a synthetic-only evaluator contract fixture for dense-article F1, explicit \`Missing\` negative tuples, ignored unlabeled candidates in sparse articles, duplicate prediction rejection, and prohibition on submitting \`Missing\`. The evaluator logic is aligned to the Kaggle staff clarification at https://www.kaggle.com/competitions/make-data-count-finding-data-references/discussion/589314. The fixture is source-added but has NOT been executed against the official corpus.
+- Melting Point hardened notebook: explicitly records \`Tm\` in Kelvin (K) without conversion and records the official Kaggle data-page MIT metadata reference. The notebook continues to require real train/test/sample files, scaffold-grouped validation, and opt-in submission.
+- Both notebooks retain the not-certified/not-submitted status and default \`ALLOW_SUBMISSION=0\`.
+
+Exact-head Notebook Integrity run [52596744031](https://github.com/Creatur3245/.isort.cfg/actions/runs/52596744031) completed SUCCESS on \`7a58f49cd601fa364f9c68ceca70afc3acbedc47\`. The run executed the repository pre-commit suite: YAML, JSON, Python AST, merge-conflict, case-conflict, private-key, end-of-file, trailing-whitespace, Ruff, and Ruff format hooks all passed. The separate notebook validator checked six notebook files; Ruff check/format, Python compilation, Bash syntax, and \`git diff --check\` also passed.
+
+The earlier pre-commit failure was traced to Ruff linting two intentionally archived legacy notebooks (\`make_data_count_2025_legacy.ipynb\`, \`melting_point_exploration_legacy.ipynb\`) as if they were active code. Those notebooks retain their archival Run-All guard and remain covered by JSON, whitespace, and other applicable checks; only the Ruff lint hook now excludes those two archived paths. The complete local \`pre-commit run --all-files\` then passed on this exact head.
+
+The separate hosted \`pre-commit.ci - pr\` status still reports FAILURE at this check, despite the reproducible local pre-commit suite passing. Treat that external status as unresolved/stale until its provider reports a fresh success; overall PR checks are not green.
+
+**Execution boundary:** no clean-kernel execution of the Make Data Count or Melting Point model notebooks, no official Kaggle corpus, no model-score reproduction, and no contest submission/acceptance is established. The Make Data Count synthetic metric fixture is not yet runtime-executed.
+
+**Disposition: NOTEBOOK STATIC VALIDATION PASS; LOCAL PRE-COMMIT PASS; BASH SYNTAX PASS; EXTERNAL PRE-COMMIT STATUS UNRESOLVED; OFFICIAL DATA/MODEL EXECUTION NOT VERIFIED.**
