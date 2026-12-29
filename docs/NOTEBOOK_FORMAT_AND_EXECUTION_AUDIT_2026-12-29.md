@@ -71,3 +71,16 @@ These runs establish the checks implemented by that workflow only. They do not e
 **COMPETITION ACCEPTANCE: NOT CERTIFIED.**
 
 No notebook source was changed by this audit. The one blank legacy cell and long lines are documented for review rather than silently rewritten.
+
+
+## 7. PR file-status reconciliation — 2026-12-29
+
+A full GitHub PR file-metadata query (not a Contents API lookup on the head branch) resolves the three paths previously called out as ambiguous:
+
+- `Untitled4.ipynb`: **removed**, 23,274 deleted lines.
+- `Make Data Count 2025`: **removed**, 18,237 deleted lines.
+- `ariel-data-challenge-2025`: **removed**, 1,864 deleted lines.
+
+These are legacy paths removed by PR #2, not active files missing from the PR head. The PR adds the hardened Make Data Count notebook and a clearly labeled synthetic-only Ariel notebook. The PR's changed-file inventory also includes legacy archive notebooks and a modified animation notebook; therefore, the earlier six-file audit is a scoped snapshot, not a complete description of all notebook changes in PR #2.
+
+Exact PR head `42a1e92e5a68aa4c825347d48d23849ce054c74a` has Notebook Integrity run [52553000687](https://github.com/Creatur3245/.isort.cfg/actions/runs/52553000687) SUCCESS, but combined commit status independently reports `pre-commit.ci - pr: failure`. Overall PR checks are not green. Notebook execution and dataset/model acceptance remain NOT VERIFIED.
