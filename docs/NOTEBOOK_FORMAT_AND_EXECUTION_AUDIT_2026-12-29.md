@@ -142,3 +142,14 @@ The separate hosted \`pre-commit.ci - pr\` status still reports FAILURE at this 
 **Execution boundary:** no clean-kernel execution of the Make Data Count or Melting Point model notebooks, no official Kaggle corpus, no model-score reproduction, and no contest submission/acceptance is established. The Make Data Count synthetic metric fixture is not yet runtime-executed.
 
 **Disposition: NOTEBOOK STATIC VALIDATION PASS; LOCAL PRE-COMMIT PASS; BASH SYNTAX PASS; EXTERNAL PRE-COMMIT STATUS UNRESOLVED; OFFICIAL DATA/MODEL EXECUTION NOT VERIFIED.**
+
+
+## 11. Latest documentation-head verification — 2026-12-29
+
+PR #2 exact head: \`16612c40f4692601d32f3fa8ab0dbfb2251f4506\` (OPEN / DRAFT / UNMERGED).
+
+Notebook Integrity run [52596896742](https://github.com/Creatur3245/.isort.cfg/actions/runs/52596896742) completed SUCCESS on this exact head. The complete local pre-commit suite passed (YAML, JSON, AST, merge/case conflicts, private-key scan, EOF, whitespace, Ruff, Ruff format); the six-notebook validator, Python compilation, Bash syntax, and \`git diff --check\` passed.
+
+The combined status for this exact head reports \`pre-commit.ci - pr: success\`. This supersedes the earlier external-provider failure noted in section 10.
+
+**Final disposition for this head: NOTEBOOK STATIC VALIDATION PASS; PRE-COMMIT PASS; BASH SYNTAX PASS.** The competition model notebooks still have NOT_RUN status pending real authorized inputs and a clean-kernel data run; no official score or acceptance is claimed.
