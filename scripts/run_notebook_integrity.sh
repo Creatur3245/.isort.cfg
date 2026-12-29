@@ -7,6 +7,9 @@ cd "$ROOT"
 echo "== Notebook structure, policy, and Python syntax =="
 python scripts/validate_notebooks.py
 
+echo "== Repository pre-commit hooks =="
+pre-commit run --all-files
+
 echo "== Python helper lint and bytecode compilation =="
 ruff check scripts/validate_notebooks.py
 ruff format --check scripts/validate_notebooks.py
