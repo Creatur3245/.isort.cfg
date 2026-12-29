@@ -1,8 +1,8 @@
 # Notebook format and execution audit — 2026-12-29
 
-**Repository:** `.isort.cfg`  
-**PR:** [#2 — Notebook integrity](https://github.com/Creatur3245/.isort.cfg/pull/2)  
-**Reviewed head:** `258503141f06cab754c82f2fe9f4b0a42b8419ec`  
+**Repository:** `.isort.cfg`
+**PR:** [#2 — Notebook integrity](https://github.com/Creatur3245/.isort.cfg/pull/2)
+**Reviewed head:** `258503141f06cab754c82f2fe9f4b0a42b8419ec`
 **Scope:** all six `.ipynb` files in the reviewed PR tree. This is a source-format audit, not a clean-kernel run or competition certification.
 
 ## 1. Notebook inventory and source formatting
@@ -65,9 +65,9 @@ These runs establish the checks implemented by that workflow only. They do not e
 
 ## 6. Final status
 
-**NOTEBOOK STRUCTURE: PASS for six inspected files.**  
-**NOTEBOOK EXECUTION: NOT VERIFIED.**  
-**OFFICIAL DATA / MODEL REPRODUCTION: NOT VERIFIED.**  
+**NOTEBOOK STRUCTURE: PASS for six inspected files.**
+**NOTEBOOK EXECUTION: NOT VERIFIED.**
+**OFFICIAL DATA / MODEL REPRODUCTION: NOT VERIFIED.**
 **COMPETITION ACCEPTANCE: NOT CERTIFIED.**
 
 No notebook source was changed by this audit. The one blank legacy cell and long lines are documented for review rather than silently rewritten.
