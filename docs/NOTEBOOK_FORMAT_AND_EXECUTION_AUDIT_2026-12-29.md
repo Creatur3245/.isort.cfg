@@ -1,0 +1,73 @@
+# Notebook format and execution audit — 2026-12-29
+
+**Repository:** `.isort.cfg`  
+**PR:** [#2 — Notebook integrity](https://github.com/Creatur3245/.isort.cfg/pull/2)  
+**Reviewed head:** `258503141f06cab754c82f2fe9f4b0a42b8419ec`  
+**Scope:** all six `.ipynb` files in the reviewed PR tree. This is a source-format audit, not a clean-kernel run or competition certification.
+
+## 1. Notebook inventory and source formatting
+
+All six notebooks parsed as nbformat 4.5. No invalid cell types, trailing whitespace in cell source, saved outputs, or stale execution counts were found. Empty source lines are counted as normal formatting, not automatically treated as defects. Long lines are reported, not automatically rewritten, because Markdown, URLs, generated code, and legacy examples may have different policies.
+
+| Notebook | Cells | Code | Blank cells | Empty source lines | Source lines >120 chars | Code cells with magics |
+|---|---:|---:|---:|---:|---:|---:|
+| `ariel_data_challenge_2025_synthetic_demo.ipynb` | 2 | 1 | 0 | 11 | 1 | 0 |
+| `make_data_count_2025_hardened.ipynb` | 15 | 7 | 0 | 56 | 9 | 0 |
+| `make_data_count_2025_legacy.ipynb` | 233 | 106 | 1 | 638 | 160 | 2 |
+| `melting_point_exploration_legacy.ipynb` | 166 | 89 | 0 | 374 | 122 | 3 |
+| `melting_point_hardened_baseline.ipynb` | 10 | 5 | 0 | 35 | 5 | 0 |
+| `python/A.30-Animation-in-Jupyter-Notebooks.ipynb` | 8 | 3 | 0 | 16 | 4 | 0 |
+| **Total** | **434** | **211** | **1** | **1,130** | **301** | **5** |
+
+### Interpretation
+
+- The one blank cell is Markdown cell 4 in the archived Make Data Count notebook. It is retained in a legacy/archived artifact; no historical cell was removed in this audit.
+- The two archived/legacy notebooks account for 282 cells and 282 of the 301 long source lines. Their contents should not be silently reformatted or presented as the active pipeline.
+- The hardened Make Data Count and melting-point notebooks have 14 long source lines combined. Review these individually for readability and reproducibility; do not change long URLs, mathematical expressions, or schema examples without reason.
+- The five code cells containing IPython/shell magic are in legacy notebooks. They are not in the active-Python AST validation set. They need a matching kernel/language-aware review if those archives are ever reactivated.
+- All six notebooks have zero saved outputs and null execution counts in the inspected source. This is clean-output hygiene, not evidence that any notebook was executed.
+
+## 2. Notebook role and acceptance status
+
+| Notebook | Role | Current disposition | Acceptance still required |
+|---|---|---|---|
+| Ariel synthetic demo | Synthetic-only NumPy/Pandas/Matplotlib demonstration | Static JSON/AST and warning checks pass in the notebook integrity workflow. | No mission-data inference. Keep synthetic disclaimer; do not claim sensor calibration or real mission results. |
+| Make Data Count hardened | Current candidate for hardened extraction workflow | Static checks only; no official corpus run verified. | Official train/sample/evaluator, PDF/XML parser tests, DOI/accession extraction, article-grouped validation, exact output schema, clean online/offline execution. |
+| Make Data Count legacy | Archived reference only | Archive guard required; not a production submission candidate. | Keep fenced from default Run-All; if revived, compare behavior to official evaluator and document all legacy magics/dependencies. |
+| Melting Point legacy | Archived exploration | Archive guard required; not a production submission candidate. | Do not use as baseline until official data, target units, split, dependencies, and evaluation are re-established. |
+| Melting Point hardened baseline | Candidate hardened baseline | Static checks only; no official-data model reproduction verified. | Official data/sample, target units, scaffold split, RDKit lock, OOF MAE, external-data rights, exact evaluator, and inference reproducibility. |
+| Animation notebook | Educational notebook | Structure and source reviewed; runtime not executed. | Clean-kernel execution with supported Jupyter/Matplotlib environment; confirm optional display/animation backend. |
+
+## 3. Dataset and model boundaries
+
+- No official Make Data Count competition corpus, evaluator result, or submission ID is evidenced by this notebook-format audit.
+- No official melting-point training/test data, validated scaffold split, held-out metric, model checkpoint hash, or submission ID is evidenced here.
+- The Ariel notebook is a synthetic demo. It must remain clearly separated from real mission data.
+- Legacy notebooks are not promoted to active status merely because they parse.
+- A model is not certified by a notebook filename, a code cell that imports an estimator, or a generated prediction file. Require data manifests, leakage checks, model/checkpoint hashes, held-out metrics, and exact reproduction commands.
+
+## 4. CI evidence
+
+Notebook Integrity run [52360441118](https://github.com/Creatur3245/.isort.cfg/actions/runs/52360441118) passed on the reviewed exact head `258503141f06cab754c82f2fe9f4b0a42b8419ec`. Earlier run [52354377258](https://github.com/Creatur3245/.isort.cfg/actions/runs/52354377258) passed after the synthetic Ariel repair and AST-validation correction.
+
+These runs establish the checks implemented by that workflow only. They do not establish full notebook execution, official dataset validation, external-data licensing, model reproduction, or competition acceptance.
+
+## 5. Follow-up work
+
+1. Keep the two legacy notebooks explicitly archived and exclude them from active submission paths.
+2. Inspect the single blank legacy Markdown cell and remove it only if the archive's preservation policy permits.
+3. Review the 14 long source lines in the two hardened notebooks for clarity; retain URLs, schemas, and expressions that should remain unwrapped.
+4. Review the five magic-bearing legacy code cells with the appropriate notebook kernel; do not pass them through Python AST as if they were plain Python.
+5. Obtain official Make Data Count and melting-point data, rules, and evaluator before any score claim.
+6. Execute hardened notebooks from clean kernels with pinned dependencies and hash-verified inputs; capture logs, runtime, memory, outputs, and commit SHA.
+7. Validate output schemas and metrics independently; preserve fold-level results and failed cases.
+8. Reconcile the two extensionless Jupyter JSON artifacts previously found on the default branch with this PR branch. Do not assume they are represented by the six-file PR inventory until their exact path and content hashes are compared.
+
+## 6. Final status
+
+**NOTEBOOK STRUCTURE: PASS for six inspected files.**  
+**NOTEBOOK EXECUTION: NOT VERIFIED.**  
+**OFFICIAL DATA / MODEL REPRODUCTION: NOT VERIFIED.**  
+**COMPETITION ACCEPTANCE: NOT CERTIFIED.**
+
+No notebook source was changed by this audit. The one blank legacy cell and long lines are documented for review rather than silently rewritten.
