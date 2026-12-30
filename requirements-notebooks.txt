@@ -9,3 +9,4 @@ shap
 joblib
 xgboost
 Pillow
+optuna-integration[xgboost]
