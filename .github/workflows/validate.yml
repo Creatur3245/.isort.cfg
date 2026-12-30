@@ -61,4 +61,15 @@ jobs:
           assert 'ensemble_predictions = globals().get("ensemble_predictions")' in code
           assert 'if globals().get("data_source") != "competition":' in code
           print("PASS: notebook portability and synthetic-submission guards")
+          animation_nb = nbformat.read("python/A.30-Animation-in-Jupyter-Notebooks.ipynb", as_version=4)
+          animation_code = "\\n".join(
+              "".join(cell.get("source", [])) if isinstance(cell.get("source"), list)
+              else cell.get("source", "")
+              for cell in animation_nb.cells if cell.cell_type == "code"
+          )
+          assert 'if not image_folder.is_dir():' in animation_code
+          assert 'animation.writers.is_available("ffmpeg")' in animation_code
+          assert 'pt1.set_data([y1[0]],[y2[0]])' in animation_code
+          assert 'pts[k].set_data([C[n]],[T[n]])' in animation_code
+          print("PASS: animation asset, FFmpeg, and scalar-data guards")
           PY
