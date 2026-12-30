@@ -1,6 +1,7 @@
 # Direct dependencies referenced by the tracked notebooks.
 # Resolve and lock exact versions in the target notebook runtime before release.
 numpy
+ipython
 pandas
 scikit-learn
 optuna
