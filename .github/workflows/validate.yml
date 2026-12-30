@@ -25,7 +25,8 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          import nbformat
+          import ast
+import nbformat
 
           paths = sorted(Path(".").rglob("*.ipynb"))
           if not paths:
@@ -33,6 +34,20 @@ jobs:
           for path in paths:
               nbformat.validate(nbformat.read(path, as_version=4))
               print(f"VALID {path}")
+          syntax_errors = []
+          for cell_index, cell in enumerate(nb.cells):
+              if cell.cell_type != "code":
+                  continue
+              source = "".join(cell.get("source", [])) if isinstance(cell.get("source"), list) else cell.get("source", "")
+              if any(line.lstrip().startswith(("%", "!")) for line in source.splitlines()):
+                  continue
+              try:
+                  ast.parse(source)
+              except SyntaxError as exc:
+                  syntax_errors.append((cell_index, exc.lineno, exc.msg))
+          if syntax_errors:
+              raise SystemExit(f"Python syntax errors in {path}: {syntax_errors}")
+          print(f"PASS: Python AST syntax in {path}")
 
           nb = nbformat.read("Untitled4.ipynb", as_version=4)
           code = "\n".join(
