@@ -11,3 +11,5 @@ joblib
 xgboost
 Pillow
 optuna-integration[xgboost]
+scipy
+seaborn
