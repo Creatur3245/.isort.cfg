@@ -1,0 +1,75 @@
+name: Validate notebook artifacts, isort config, and data-safety guards
+
+on:
+  push:
+    branches: ["main", "audit/**"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install validators
+        run: python -m pip install nbformat isort
+      - name: Validate isort configuration
+        run: isort --show-config --settings-path .isort.cfg
+      - name: Validate notebooks, syntax, and safety gates
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import ast
+          import nbformat
+
+          paths = sorted(Path(".").rglob("*.ipynb"))
+          if not paths:
+              raise SystemExit("No notebook files found")
+          for path in paths:
+              nb = nbformat.read(path, as_version=4)
+              nbformat.validate(nb)
+              syntax_errors = []
+              for cell_index, cell in enumerate(nb.cells):
+                  if cell.cell_type != "code":
+                      continue
+                  source = "".join(cell.get("source", [])) if isinstance(cell.get("source"), list) else cell.get("source", "")
+                  if any(line.lstrip().startswith(("%", "!")) for line in source.splitlines()):
+                      continue
+                  try:
+                      ast.parse(source)
+                  except SyntaxError as exc:
+                      syntax_errors.append((cell_index, exc.lineno, exc.msg))
+              if syntax_errors:
+                  raise SystemExit(f"Python syntax errors in {path}: {syntax_errors}")
+              print(f"VALID {path}: nbformat and Python AST")
+
+          nb = nbformat.read("Untitled4.ipynb", as_version=4)
+          code = "\n".join(
+              "".join(cell.get("source", [])) if isinstance(cell.get("source"), list)
+              else cell.get("source", "")
+              for cell in nb.cells if cell.cell_type == "code"
+          )
+          assert "get_ipython().run_cell_id(" not in code
+          assert "!pip install" not in code
+          assert "test_df.drop(columns=['id'], errors='ignore')" in code
+          assert 'ensemble_predictions = globals().get("ensemble_predictions")' in code
+          assert 'if globals().get("data_source") != "competition":' in code
+          print("PASS: notebook portability and synthetic-submission guards")
+          animation_nb = nbformat.read("python/A.30-Animation-in-Jupyter-Notebooks.ipynb", as_version=4)
+          animation_code = "\\n".join(
+              "".join(cell.get("source", [])) if isinstance(cell.get("source"), list)
+              else cell.get("source", "")
+              for cell in animation_nb.cells if cell.cell_type == "code"
+          )
+          assert 'if not image_folder.is_dir():' in animation_code
+          assert 'animation.writers.is_available("ffmpeg")' in animation_code
+          assert 'pt1.set_data([y1[0]],[y2[0]])' in animation_code
+          assert 'pts[k].set_data([C[n]],[T[n]])' in animation_code
+          print("PASS: animation asset, FFmpeg, and scalar-data guards")
+          PY
