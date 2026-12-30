@@ -1,0 +1,38 @@
+name: Validate notebook artifacts and isort config
+
+on:
+  push:
+    branches: ["main", "audit/**"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install validators
+        run: python -m pip install nbformat isort
+      - name: Validate isort configuration
+        run: isort --show-config --settings-path .isort.cfg
+      - name: Validate tracked notebook JSON and nbformat
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import nbformat
+
+          notebooks = sorted(Path(".").rglob("*.ipynb"))
+          if not notebooks:
+              raise SystemExit("No notebooks found")
+          for path in notebooks:
+              notebook = nbformat.read(path, as_version=4)
+              nbformat.validate(notebook)
+              print(f"VALID {path}")
+          print(f"Validated {len(notebooks)} notebooks")
+          PY
