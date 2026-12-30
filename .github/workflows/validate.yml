@@ -21,33 +21,33 @@ jobs:
         run: python -m pip install nbformat isort
       - name: Validate isort configuration
         run: isort --show-config --settings-path .isort.cfg
-      - name: Validate notebooks and safety gates
+      - name: Validate notebooks, syntax, and safety gates
         run: |
           python - <<'PY'
           from pathlib import Path
           import ast
-import nbformat
+          import nbformat
 
           paths = sorted(Path(".").rglob("*.ipynb"))
           if not paths:
               raise SystemExit("No notebook files found")
           for path in paths:
-              nbformat.validate(nbformat.read(path, as_version=4))
-              print(f"VALID {path}")
-          syntax_errors = []
-          for cell_index, cell in enumerate(nb.cells):
-              if cell.cell_type != "code":
-                  continue
-              source = "".join(cell.get("source", [])) if isinstance(cell.get("source"), list) else cell.get("source", "")
-              if any(line.lstrip().startswith(("%", "!")) for line in source.splitlines()):
-                  continue
-              try:
-                  ast.parse(source)
-              except SyntaxError as exc:
-                  syntax_errors.append((cell_index, exc.lineno, exc.msg))
-          if syntax_errors:
-              raise SystemExit(f"Python syntax errors in {path}: {syntax_errors}")
-          print(f"PASS: Python AST syntax in {path}")
+              nb = nbformat.read(path, as_version=4)
+              nbformat.validate(nb)
+              syntax_errors = []
+              for cell_index, cell in enumerate(nb.cells):
+                  if cell.cell_type != "code":
+                      continue
+                  source = "".join(cell.get("source", [])) if isinstance(cell.get("source"), list) else cell.get("source", "")
+                  if any(line.lstrip().startswith(("%", "!")) for line in source.splitlines()):
+                      continue
+                  try:
+                      ast.parse(source)
+                  except SyntaxError as exc:
+                      syntax_errors.append((cell_index, exc.lineno, exc.msg))
+              if syntax_errors:
+                  raise SystemExit(f"Python syntax errors in {path}: {syntax_errors}")
+              print(f"VALID {path}: nbformat and Python AST")
 
           nb = nbformat.read("Untitled4.ipynb", as_version=4)
           code = "\n".join(
