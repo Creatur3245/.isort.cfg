@@ -1,0 +1,57 @@
+name: Configuration validation
+
+on:
+  pull_request:
+  push:
+    branches: [main, ci/portfolio-quality-gates]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check isort nbformat
+      - name: Validate isort configuration and representative fixture
+        run: |
+          python -m isort --show-config --settings-path .isort.cfg
+          printf 'import sys\nimport os\nfrom pathlib import Path\n' > /tmp/isort_fixture.py
+          python -m isort --settings-path .isort.cfg /tmp/isort_fixture.py
+          python -m isort --check-only --settings-path .isort.cfg /tmp/isort_fixture.py
+      - name: Validate notebook structure with legacy-output compatibility
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import nbformat
+          paths = sorted(
+              p for p in Path(".").rglob("*.ipynb")
+              if not any(part in {".git", ".venv", "venv"} for part in p.parts)
+          )
+          if not paths:
+              raise SystemExit("No notebook artifacts found")
+          for path in paths:
+              notebook = nbformat.read(path, as_version=4)
+              nbformat.validate(notebook, relax_add_props=True)
+              for index, cell in enumerate(notebook.cells):
+                  if cell.cell_type != "code":
+                      continue
+                  source = "".join(cell.source.splitlines(keepends=True))
+                  executable = "\n".join(
+                      line for line in source.splitlines()
+                      if not line.lstrip().startswith(("!", "%"))
+                  )
+                  compile(executable, f"{path}:cell-{index}", "exec")
+                  if "np.random.default_rng" in executable:
+                      position = executable.index("np.random.default_rng")
+                      if "raise RuntimeError" not in executable[:position]:
+                          raise SystemExit(f"{path}:cell-{index}: synthetic data generator is not blocked")
+                  if any(line.lstrip().startswith("submission_df.to_csv(") for line in executable.splitlines()):
+                      if "sample_submission_df.columns" not in executable or "np.isfinite" not in executable:
+                          raise SystemExit(f"{path}:cell-{index}: submission schema/finite-value gate missing")
+          print(f"Validated {len(paths)} notebook(s), Python cell syntax, synthetic-data fail-closed guards, and submission gates.")
+          PY
